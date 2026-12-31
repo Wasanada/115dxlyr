@@ -7672,6 +7672,7 @@ func main() {
 						if frame.ID == 46 && !tutorialSession.Odyssey && tutorialSession.ResultPackets == nil && questSession != nil {
 							tutorialSession.QuestExperiencePreview = questSession.CompletionExperience
 						}
+						bindQuestLevelRefresh(tutorialSession, questSession)
 						wasCleared := tutorialSession.RaidRoomCleared
 						previousAwakening := selected.Awakening
 						oldCompleted, oldFatigue := tutorialSession.Completed, tutorialSession.FatigueUsed
@@ -7856,6 +7857,9 @@ func main() {
 								return
 							}
 							event(map[string]any{"kind": p.Name, "command": p.ID, "plain_bytes": len(p.Body)})
+						}
+						if selected != nil && selected.ID == questSession.Role.ID {
+							selected.Level = questSession.Role.Level
 						}
 					}
 					if frame.ID == preloginID || frame.ID == 1554 {

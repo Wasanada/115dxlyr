@@ -77,8 +77,11 @@ type Session struct {
 	NextDrop            uint32
 	NextSceneSlot       uint32
 	OnClear             func(uint32) error
-	LastDiscardRequest  string
-	LastDiscardPackets  []Packet
+	// OnLevelUp runs after a combat experience award raises the persisted level.
+	// The owning session uses it to refresh level-gated state such as quest lists.
+	OnLevelUp          func()
+	LastDiscardRequest string
+	LastDiscardPackets []Packet
 }
 
 func NewQuestDungeon(d catalog.Dungeon, actor uint16) (*Session, error) {

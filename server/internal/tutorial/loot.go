@@ -125,9 +125,16 @@ func (s *Session) DeathPackets(entity uint16, request, empty []byte) ([]Packet, 
 				return nil, e
 			}
 			delta = s.Store.CombatXP(context.Background(), s.Role, delta)
+			previousTotal, e := s.Store.TotalExperience(context.Background(), s.Role)
+			if e != nil {
+				return nil, e
+			}
 			total, _, e := s.Store.AddExperience(context.Background(), s.Role, fmt.Sprintf("death:%s:%d:%d", s.Run, s.Room.ID, entity), delta, s.Gameplay.Level)
 			if e != nil {
 				return nil, e
+			}
+			if s.OnLevelUp != nil && s.Gameplay.Level(total) > s.Gameplay.Level(previousTotal) {
+				s.OnLevelUp()
 			}
 			points, e := s.Store.RemainingSkillPoints(context.Background(), s.Role, s.Gameplay.Level(total), *s.Gameplay)
 			if e != nil {
