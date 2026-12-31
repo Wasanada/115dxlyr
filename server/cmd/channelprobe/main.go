@@ -7847,12 +7847,13 @@ func main() {
 							deferredBirth = nil
 						}
 					}
-					if questSession != nil && questSession.Dirty {
+					if questSession != nil && (questSession.Dirty || questSession.AvailableDirty) {
+						availableOnly := !questSession.Dirty && questSession.AvailableDirty
 						packets, err := questSession.Refresh()
 						if err != nil {
 							return
 						}
-						for _, p := range packets {
+						for _, p := range questRefreshPackets(packets, availableOnly) {
 							if send(p.Kind, p.ID, p.Body) != nil {
 								return
 							}

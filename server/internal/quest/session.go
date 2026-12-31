@@ -23,14 +23,18 @@ type Packet struct {
 type Session struct {
 	ExpertJobs *catalog.ExpertJobs
 	Dirty      bool
-	Dungeons   *catalog.Dungeons
-	Catalog    *catalog.QuestCatalog
-	Gameplay   *catalog.Gameplay
-	Starter    *catalog.Starter
-	Store      *characters.Store
-	Role       characters.Role
-	World      *world.Session
-	InDungeon  bool
+	// AvailableDirty requests only the available-quest notification. The native
+	// level-up path sends NOTI21 alone rather than replaying active/completed
+	// quest state, which those other packets only need after quest operations.
+	AvailableDirty bool
+	Dungeons       *catalog.Dungeons
+	Catalog        *catalog.QuestCatalog
+	Gameplay       *catalog.Gameplay
+	Starter        *catalog.Starter
+	Store          *characters.Store
+	Role           characters.Role
+	World          *world.Session
+	InDungeon      bool
 }
 
 func cells(c []pvf.Token, tag string) []pvf.Token {
@@ -262,6 +266,7 @@ func (s *Session) refresh(completedFirst bool) ([]Packet, error) {
 		return nil, e
 	}
 	s.Dirty = false
+	s.AvailableDirty = false
 	packets := []Packet{
 		{"quest_triggers_restored", 0, 291, gamewire.QuestTriggers(qs)},
 		{"quests_completed_restored", 0, 342, gamewire.CompletedQuests(qs)},
